@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Pencatatan Hafalan Al-Qur'an</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .arabic-font {
+      font-family: 'Amiri', serif;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes scaleIn {
+      from { 
+        opacity: 0; 
+        transform: scale(0.9); 
+      }
+      to { 
+        opacity: 1; 
+        transform: scale(1); 
+      }
+    }
+    
+    @keyframes slideInLeft {
+      from { 
+        opacity: 0; 
+        transform: translateX(-20px); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateX(0); 
+      }
+    }
+    
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    .animate-scale-in {
+      animation: scaleIn 0.3s ease-out forwards;
+    }
+    
+    .animate-slide-in {
+      animation: slideInLeft 0.4s ease-out forwards;
+    }
+    
+    .geometric-pattern {
+      background-image: 
+        linear-gradient(30deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+        linear-gradient(150deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+        linear-gradient(30deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+        linear-gradient(150deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+        linear-gradient(60deg, rgba(255,255,255,0.05) 25%, transparent 25.5%, transparent 75%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.05)),
+        linear-gradient(60deg, rgba(255,255,255,0.05) 25%, transparent 25.5%, transparent 75%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.05));
+      background-size: 40px 70px;
+      background-position: 0 0, 0 0, 20px 35px, 20px 35px, 0 0, 20px 35px;
+    }
+    
+    .sidebar-transition {
+      transition: all 0.3s ease-in-out;
+    }
+    
+    .menu-item {
+      transition: all 0.2s ease;
+    }
+    
+    .menu-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(13, 148, 136, 0.3);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .input-focus:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-slate-50">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Cover Page -->
+   <div id="cover-page" class="h-full w-full flex items-center justify-center geometric-pattern" style="background: linear-gradient(135deg, #134e4a 0%, #0f766e 50%, #14b8a6 100%);">
+    <div class="text-center px-6 animate-fade-in"><!-- Islamic Ornament SVG -->
+     <div class="mb-8 flex justify-center">
+      <svg width="120" height="120" viewbox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="opacity-90"><circle cx="60" cy="60" r="55" stroke="#fcd34d" stroke-width="2" fill="none" /> <circle cx="60" cy="60" r="45" stroke="#fcd34d" stroke-width="1" fill="none" /> <path d="M60 10 L65 25 L60 20 L55 25 Z" fill="#fcd34d" /> <path d="M60 110 L65 95 L60 100 L55 95 Z" fill="#fcd34d" /> <path d="M10 60 L25 65 L20 60 L25 55 Z" fill="#fcd34d" /> <path d="M110 60 L95 65 L100 60 L95 55 Z" fill="#fcd34d" /> <circle cx="60" cy="60" r="8" fill="#fcd34d" /> <text x="60" y="65" text-anchor="middle" fill="#134e4a" font-size="12" font-weight="bold" class="arabic-font">
+        ۞
+       </text>
+      </svg>
+     </div>
+     <h1 id="cover-title" class="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">Aplikasi Pencatatan<br>
+      Hafalan Al-Qur'an</h1>
+     <p id="cover-subtitle" class="text-lg md:text-xl text-teal-100 mb-12 font-light">Karya Jefri Basajara</p><button id="btn-mulai" class="px-10 py-4 bg-amber-400 hover:bg-amber-300 text-teal-900 font-semibold rounded-full text-lg transition-all duration-300 hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-amber-300/50"> ✨ Mulai Sekarang </button>
+     <div class="mt-16 flex justify-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-300/50"></span> <span class="w-2 h-2 rounded-full bg-teal-300/30"></span> <span class="w-2 h-2 rounded-full bg-teal-300/30"></span>
+     </div>
+    </div>
+   </div><!-- Login Modal -->
+   <div id="login-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" id="login-overlay"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md animate-scale-in overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-600 to-teal-500 p-6 text-white relative"><button id="btn-close-login" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+         </svg>
+        </div>
+        <div>
+         <h2 class="text-xl font-bold">Masuk ke Akun</h2>
+         <p class="text-teal-100 text-sm">Silakan masukkan kredensial Anda</p>
+        </div>
+       </div>
+      </div>
+      <form id="login-form" class="p-6 space-y-5">
+       <div><label for="username" class="block text-sm font-medium text-slate-700 mb-2">Username</label> <input type="text" id="username" name="username" required class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all" placeholder="Masukkan username">
+       </div>
+       <div><label for="password" class="block text-sm font-medium text-slate-700 mb-2">Password</label> <input type="password" id="password" name="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all" placeholder="Masukkan password">
+       </div>
+       <div id="login-error" class="hidden text-red-500 text-sm text-center py-2 bg-red-50 rounded-lg"></div><button type="submit" class="w-full py-3 btn-primary text-white font-semibold rounded-xl focus:outline-none focus:ring-4 focus:ring-teal-500/30"> Masuk </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- Dashboard -->
+   <div id="dashboard" class="hidden h-full w-full flex flex-col"><!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-4 flex-shrink-0">
+     <div class="flex items-center gap-3"><button id="btn-hamburger" class="lg:hidden w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
+       <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+      <div class="flex items-center gap-2">
+       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center"><span class="text-white text-sm font-bold">📖</span>
+       </div><span id="header-app-name" class="font-semibold text-slate-800 hidden sm:block">Hafalan Al-Qur'an</span>
+      </div>
+     </div>
+     <div class="flex items-center gap-3 text-sm">
+      <div class="hidden md:flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg">
+       <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+       </svg><span id="date-masehi" class="text-slate-600"></span> <span class="text-slate-300">|</span> <span id="date-hijri" class="text-teal-600 font-medium"></span>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-2 bg-teal-50 rounded-lg">
+       <div class="w-6 h-6 rounded-full bg-teal-500 flex items-center justify-center"><span class="text-white text-xs font-bold" id="user-initial">A</span>
+       </div><span id="user-name" class="text-teal-700 font-medium hidden sm:block">Admin</span>
+      </div><button id="btn-logout-header" class="px-4 py-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors font-medium"> Logout </button>
+     </div>
+    </header>
+    <div class="flex flex-1 overflow-hidden"><!-- Sidebar Overlay (Mobile) -->
+     <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div><!-- Sidebar -->
+     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 sidebar-transition flex flex-col">
+      <div class="p-4 border-b border-slate-100 lg:hidden">
+       <div class="flex items-center justify-between"><span class="font-semibold text-slate-800">Menu</span> <button id="btn-close-sidebar" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+         <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+         </svg></button>
+       </div>
+      </div>
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto"><button data-page="dashboard" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-colors bg-teal-50 text-teal-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg> Dashboard </button> <button data-page="input-hafalan" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-colors text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg> Input Hafalan </button> <button data-page="laporan" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-colors text-slate-600 hover:bg-slate-50">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg> Laporan Perkembangan </button>
+       <div class="pt-4 mt-4 border-t border-slate-100"><button id="btn-logout-sidebar" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-colors text-red-600 hover:bg-red-50">
+         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+         </svg> Logout </button>
+       </div>
+      </nav>
+     </aside><!-- Main Content -->
+     <main class="flex-1 overflow-y-auto bg-slate-50">
+      <div class="p-4 md:p-6 min-h-full flex flex-col"><!-- Dashboard Content -->
+       <div id="page-dashboard" class="flex-1">
+        <div class="mb-6">
+         <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
+         <p class="text-slate-500">Selamat datang di Aplikasi Pencatatan Hafalan Al-Qur'an</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+         <div class="bg-white rounded-xl p-5 card-shadow">
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center"><span class="text-2xl">📚</span>
+           </div>
+           <div>
+            <p class="text-sm text-slate-500">Total Hafalan</p>
+            <p id="stat-total" class="text-2xl font-bold text-slate-800">0</p>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-5 card-shadow">
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center"><span class="text-2xl">👥</span>
+           </div>
+           <div>
+            <p class="text-sm text-slate-500">Total Santri</p>
+            <p id="stat-santri" class="text-2xl font-bold text-slate-800">0</p>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-5 card-shadow">
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center"><span class="text-2xl">📖</span>
+           </div>
+           <div>
+            <p class="text-sm text-slate-500">Total Juz</p>
+            <p id="stat-juz" class="text-2xl font-bold text-slate-800">0</p>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-5 card-shadow">
+          <div class="flex items-center gap-4">
+           <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center"><span class="text-2xl">📄</span>
+           </div>
+           <div>
+            <p class="text-sm text-slate-500">Total Halaman</p>
+            <p id="stat-halaman" class="text-2xl font-bold text-slate-800">0</p>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl p-6 card-shadow">
+         <h2 class="text-lg font-semibold text-slate-800 mb-4">Hafalan Terbaru</h2>
+         <div id="recent-hafalan" class="space-y-3">
+          <p class="text-slate-500 text-center py-8">Belum ada data hafalan</p>
+         </div>
+        </div>
+       </div><!-- Input Hafalan Content -->
+       <div id="page-input-hafalan" class="hidden flex-1">
+        <div class="mb-6">
+         <h1 class="text-2xl font-bold text-slate-800">Input Hafalan</h1>
+         <p class="text-slate-500">Catat perkembangan hafalan santri</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 card-shadow">
+         <form id="form-hafalan" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+           <div><label for="input-tanggal" class="block text-sm font-medium text-slate-700 mb-2">Hari / Tanggal</label> <input type="date" id="input-tanggal" required class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-nama" class="block text-sm font-medium text-slate-700 mb-2">Nama Santri</label> <input type="text" id="input-nama" required placeholder="Masukkan nama santri" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-pertemuan" class="block text-sm font-medium text-slate-700 mb-2">Pertemuan</label> <input type="text" id="input-pertemuan" required placeholder="Contoh: Pertemuan ke-1" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-juz" class="block text-sm font-medium text-slate-700 mb-2">Juz</label> <select id="input-juz" required class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all"> <option value="">Pilih Juz</option> <script>
+                          for(let i=1; i<=30; i++) {
+                            document.write(`<option value="${i}">Juz ${i}</option>`);
+                          }
+                        </script></select>
+           </div>
+           <div><label for="input-surah" class="block text-sm font-medium text-slate-700 mb-2">Surah</label> <input type="text" id="input-surah" required placeholder="Nama surah" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-ayat" class="block text-sm font-medium text-slate-700 mb-2">Ayat</label> <input type="text" id="input-ayat" required placeholder="Contoh: 1-10" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-halaman" class="block text-sm font-medium text-slate-700 mb-2">Jumlah Halaman</label> <input type="number" id="input-halaman" required placeholder="Jumlah halaman" min="0" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+           <div><label for="input-keterangan" class="block text-sm font-medium text-slate-700 mb-2">Keterangan</label> <select id="input-keterangan" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all"> <option value="">Pilih Keterangan</option> <option value="Lancar">Lancar</option> <option value="Cukup">Cukup</option> <option value="Perlu Perbaikan">Perlu Perbaikan</option> </select>
+           </div>
+           <div><label for="input-target" class="block text-sm font-medium text-slate-700 mb-2">Target</label> <input type="text" id="input-target" placeholder="Target hafalan" class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all">
+           </div>
+          </div>
+          <div><label for="input-catatan" class="block text-sm font-medium text-slate-700 mb-2">Catatan</label> <textarea id="input-catatan" rows="3" placeholder="Catatan tambahan..." class="w-full px-4 py-3 rounded-xl border border-slate-200 input-focus focus:outline-none transition-all resize-none"></textarea>
+          </div>
+          <div id="form-message" class="hidden text-center py-3 rounded-lg"></div><button type="submit" id="btn-simpan" class="w-full py-4 btn-primary text-white font-semibold rounded-xl focus:outline-none focus:ring-4 focus:ring-teal-500/30 flex items-center justify-center gap-2">
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+           </svg><span id="btn-simpan-text">Simpan Data</span> </button>
+         </form>
+        </div>
+       </div><!-- Laporan Content -->
+       <div id="page-laporan" class="hidden flex-1">
+        <div class="mb-6">
+         <h1 class="text-2xl font-bold text-slate-800">Laporan Perkembangan</h1>
+         <p class="text-slate-500">Lihat dan kelola data hafalan santri</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+         <div class="flex flex-wrap gap-4 items-end">
+          <div class="flex-1 min-w-[200px]"><label for="filter-nama" class="block text-sm font-medium text-slate-700 mb-2">Filter Nama Santri</label> <input type="text" id="filter-nama" placeholder="Cari nama santri..." class="w-full px-4 py-2 rounded-lg border border-slate-200 input-focus focus:outline-none transition-all">
+          </div>
+          <div class="min-w-[150px]"><label for="filter-juz" class="block text-sm font-medium text-slate-700 mb-2">Filter Juz</label> <select id="filter-juz" class="w-full px-4 py-2 rounded-lg border border-slate-200 input-focus focus:outline-none transition-all"> <option value="">Semua Juz</option> </select>
+          </div><button id="btn-filter" class="px-6 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors"> Cek </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl card-shadow overflow-hidden">
+         <div class="overflow-x-auto">
+          <table class="w-full">
+           <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tanggal</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Nama Santri</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Pertemuan</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Juz</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Surah</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ayat</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Halaman</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Target</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Keterangan</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Catatan</th>
+             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Aksi</th>
+            </tr>
+           </thead>
+           <tbody id="table-body" class="divide-y divide-slate-100">
+            <tr>
+             <td colspan="11" class="px-4 py-8 text-center text-slate-500">Belum ada data hafalan</td>
+            </tr>
+           </tbody>
+          </table>
+         </div>
+         <div class="p-4 border-t border-slate-200 flex flex-wrap gap-3"><button id="btn-csv" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2">
+           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+           </svg> Unduh CSV </button> <button id="btn-pdf" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2">
+           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+           </svg> Unduh PDF </button>
+         </div>
+        </div>
+       </div><!-- Footer -->
+       <footer class="mt-auto pt-6">
+        <div class="text-center py-4 border-t border-slate-200">
+         <p id="footer-text" class="text-sm text-slate-500">© 2024 Aplikasi Pencatatan Hafalan Al-Qur'an - Karya Jefri Basajara</p>
+        </div>
+       </footer>
+      </div>
+     </main>
+    </div>
+   </div><!-- Logout Confirmation Modal -->
+   <div id="logout-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in overflow-hidden">
+      <div class="p-6 text-center">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
+        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+       </div>
+       <h3 class="text-xl font-bold text-slate-800 mb-2">Konfirmasi Logout</h3>
+       <p class="text-slate-500 mb-6">Apakah Anda yakin ingin keluar dari aplikasi?</p>
+       <div class="flex gap-3"><button id="btn-logout-cancel" class="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"> Batal </button> <button id="btn-logout-confirm" class="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"> Ya, Logout </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Delete Confirmation Modal -->
+   <div id="delete-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in overflow-hidden">
+      <div class="p-6 text-center">
+       <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
+        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+       </div>
+       <h3 class="text-xl font-bold text-slate-800 mb-2">Hapus Data</h3>
+       <p class="text-slate-500 mb-6">Apakah Anda yakin ingin menghapus data hafalan ini?</p>
+       <div class="flex gap-3"><button id="btn-delete-cancel" class="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"> Batal </button> <button id="btn-delete-confirm" class="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"> Ya, Hapus </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+    <div class="bg-slate-800 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-scale-in"><span id="toast-icon">✓</span> <span id="toast-message">Berhasil!</span>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Application State
+    let hafalanData = [];
+    let filteredData = [];
+    let currentUser = null;
+    let deleteTargetId = null;
+    let currentRecordCount = 0;
+    
+    // Default Config
+    const defaultConfig = {
+      app_title: 'Aplikasi Pencatatan Hafalan Al-Qur\'an',
+      app_subtitle: 'Karya Jefri Basajara',
+      footer_text: '© 2024 Aplikasi Pencatatan Hafalan Al-Qur\'an - Karya Jefri Basajara',
+      background_color: '#0f766e',
+      surface_color: '#ffffff',
+      text_color: '#1e293b',
+      primary_color: '#0d9488',
+      accent_color: '#fbbf24'
+    };
+    
+    // DOM Elements
+    const coverPage = document.getElementById('cover-page');
+    const loginModal = document.getElementById('login-modal');
+    const dashboard = document.getElementById('dashboard');
+    const logoutModal = document.getElementById('logout-modal');
+    const deleteModal = document.getElementById('delete-modal');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update cover page
+          const coverTitle = document.getElementById('cover-title');
+          const coverSubtitle = document.getElementById('cover-subtitle');
+          const footerTextEl = document.getElementById('footer-text');
+          const headerAppName = document.getElementById('header-app-name');
+          
+          if (coverTitle) {
+            const title = config.app_title || defaultConfig.app_title;
+            coverTitle.innerHTML = title.replace('Hafalan Al-Qur\'an', '<br>Hafalan Al-Qur\'an');
+          }
+          if (coverSubtitle) coverSubtitle.textContent = config.app_subtitle || defaultConfig.app_subtitle;
+          if (footerTextEl) footerTextEl.textContent = config.footer_text || defaultConfig.footer_text;
+          if (headerAppName) headerAppName.textContent = 'Hafalan Al-Qur\'an';
+          
+          // Update colors
+          const bgColor = config.background_color || defaultConfig.background_color;
+          const primaryColor = config.primary_color || defaultConfig.primary_color;
+          const accentColor = config.accent_color || defaultConfig.accent_color;
+          
+          coverPage.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${primaryColor} 50%, ${lightenColor(primaryColor, 30)} 100%)`;
+          
+          document.querySelectorAll('.btn-primary').forEach(btn => {
+            btn.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${bgColor} 100%)`;
+          });
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => window.elementSdk.setConfig({ background_color: value })
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => window.elementSdk.setConfig({ surface_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => window.elementSdk.setConfig({ primary_color: value })
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => window.elementSdk.setConfig({ accent_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['app_title', config.app_title || defaultConfig.app_title],
+          ['app_subtitle', config.app_subtitle || defaultConfig.app_subtitle],
+          ['footer_text', config.footer_text || defaultConfig.footer_text]
+        ])
+      });
+    }
+    
+    // Initialize Data SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        hafalanData = data;
+        currentRecordCount = data.length;
+        filteredData = [...data];
+        updateDashboardStats();
+        updateRecentHafalan();
+        renderTable();
+        populateFilterJuz();
+      }
+    };
+    
+    if (window.dataSdk) {
+      window.dataSdk.init(dataHandler);
+    }
+    
+    // Helper Functions
+    function lightenColor(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = (num >> 16) + amt;
+      const G = (num >> 8 & 0x00FF) + amt;
+      const B = (num & 0x0000FF) + amt;
+      return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+    }
+    
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+    
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    
+    function getHijriDate() {
+      const today = new Date();
+      const options = { day: 'numeric', month: 'long', year: 'numeric' };
+      try {
+        const hijri = today.toLocaleDateString('id-ID-u-ca-islamic', options);
+        return hijri;
+      } catch {
+        return 'Hijriah';
+      }
+    }
+    
+    function updateDateTime() {
+      const today = new Date();
+      const masehiEl = document.getElementById('date-masehi');
+      const hijriEl = document.getElementById('date-hijri');
+      
+      if (masehiEl) {
+        masehiEl.textContent = today.toLocaleDateString('id-ID', { 
+          weekday: 'long', 
+          day: 'numeric', 
+          month: 'long', 
+          year: 'numeric' 
+        });
+      }
+      
+      if (hijriEl) {
+        hijriEl.textContent = getHijriDate();
+      }
+    }
+    
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMessage = document.getElementById('toast-message');
+      
+      toastIcon.textContent = type === 'success' ? '✓' : '✕';
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+    
+    function updateDashboardStats() {
+      document.getElementById('stat-total').textContent = hafalanData.length;
+      
+      const uniqueSantri = new Set(hafalanData.map(d => d.nama_santri)).size;
+      document.getElementById('stat-santri').textContent = uniqueSantri;
+      
+      const uniqueJuz = new Set(hafalanData.map(d => d.juz)).size;
+      document.getElementById('stat-juz').textContent = uniqueJuz;
+      
+      const totalHalaman = hafalanData.reduce((sum, d) => sum + (parseInt(d.jumlah_halaman) || 0), 0);
+      document.getElementById('stat-halaman').textContent = totalHalaman;
+    }
+    
+    function updateRecentHafalan() {
+      const container = document.getElementById('recent-hafalan');
+      const recent = [...hafalanData].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+      
+      if (recent.length === 0) {
+        container.innerHTML = '<p class="text-slate-500 text-center py-8">Belum ada data hafalan</p>';
+        return;
+      }
+      
+      container.innerHTML = recent.map(item => `
+        <div class="flex items-center gap-4 p-3 bg-slate-50 rounded-lg">
+          <div class="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+            <span class="text-teal-600 font-semibold">${(item.nama_santri || 'S').charAt(0).toUpperCase()}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-slate-800 truncate">${item.nama_santri || '-'}</p>
+            <p class="text-sm text-slate-500">${item.surah || '-'} : ${item.ayat || '-'} (Juz ${item.juz || '-'})</p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p class="text-sm text-slate-500">${formatDate(item.tanggal)}</p>
+            <span class="inline-block px-2 py-1 text-xs rounded-full ${
+              item.keterangan === 'Lancar' ? 'bg-green-100 text-green-700' :
+              item.keterangan === 'Cukup' ? 'bg-amber-100 text-amber-700' :
+              'bg-red-100 text-red-700'
+            }">${item.keterangan || '-'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function populateFilterJuz() {
+      const filterJuz = document.getElementById('filter-juz');
+      const currentValue = filterJuz.value;
+      const juzSet = new Set(hafalanData.map(d => d.juz).filter(Boolean));
+      
+      filterJuz.innerHTML = '<option value="">Semua Juz</option>';
+      [...juzSet].sort((a, b) => parseInt(a) - parseInt(b)).forEach(juz => {
+        filterJuz.innerHTML += `<option value="${juz}"${juz === currentValue ? ' selected' : ''}>Juz ${juz}</option>`;
+      });
+    }
+    
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      
+      if (filteredData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-slate-500">Tidak ada data yang ditemukan</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = filteredData.map(item => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">${formatDate(item.tanggal)}</td>
+          <td class="px-4 py-3 text-sm font-medium text-slate-800">${item.nama_santri || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.pertemuan || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.juz || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.surah || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.ayat || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.jumlah_halaman || '-'}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">${item.target || '-'}</td>
+          <td class="px-4 py-3 text-sm">
+            <span class="inline-block px-2 py-1 text-xs rounded-full ${
+              item.keterangan === 'Lancar' ? 'bg-green-100 text-green-700' :
+              item.keterangan === 'Cukup' ? 'bg-amber-100 text-amber-700' :
+              item.keterangan === 'Perlu Perbaikan' ? 'bg-red-100 text-red-700' :
+              'bg-slate-100 text-slate-600'
+            }">${item.keterangan || '-'}</span>
+          </td>
+          <td class="px-4 py-3 text-sm text-slate-600 max-w-[150px] truncate" title="${item.catatan || ''}">${item.catatan || '-'}</td>
+          <td class="px-4 py-3 text-sm">
+            <button onclick="confirmDelete('${item.__backendId}')" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Hapus">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    
+    function filterData() {
+      const nameFilter = document.getElementById('filter-nama').value.toLowerCase();
+      const juzFilter = document.getElementById('filter-juz').value;
+      
+      filteredData = hafalanData.filter(item => {
+        const matchName = !nameFilter || (item.nama_santri || '').toLowerCase().includes(nameFilter);
+        const matchJuz = !juzFilter || item.juz === juzFilter;
+        return matchName && matchJuz;
+      });
+      
+      renderTable();
+    }
+    
+    function confirmDelete(id) {
+      deleteTargetId = id;
+      deleteModal.classList.remove('hidden');
+    }
+    
+    async function deleteRecord() {
+      if (!deleteTargetId || !window.dataSdk) return;
+      
+      const record = hafalanData.find(d => d.__backendId === deleteTargetId);
+      if (!record) return;
+      
+      const result = await window.dataSdk.delete(record);
+      
+      if (result.isOk) {
+        showToast('Data berhasil dihapus');
+      } else {
+        showToast('Gagal menghapus data', 'error');
+      }
+      
+      deleteModal.classList.add('hidden');
+      deleteTargetId = null;
+    }
+    
+    function downloadCSV() {
+      if (filteredData.length === 0) {
+        showToast('Tidak ada data untuk diunduh', 'error');
+        return;
+      }
+      
+      const headers = ['Tanggal', 'Nama Santri', 'Pertemuan', 'Juz', 'Surah', 'Ayat', 'Jumlah Halaman', 'Target', 'Keterangan', 'Catatan'];
+      const rows = filteredData.map(item => [
+        item.tanggal || '',
+        item.nama_santri || '',
+        item.pertemuan || '',
+        item.juz || '',
+        item.surah || '',
+        item.ayat || '',
+        item.jumlah_halaman || '',
+        item.target || '',
+        item.keterangan || '',
+        item.catatan || ''
+      ]);
+      
+      const csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `laporan-hafalan-${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      showToast('File CSV berhasil diunduh');
+    }
+    
+    function downloadPDF() {
+      if (filteredData.length === 0) {
+        showToast('Tidak ada data untuk diunduh', 'error');
+        return;
+      }
+      
+      const printWindow = window.open('', '_blank');
+      const tableHTML = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Laporan Hafalan Al-Qur'an</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            h1 { text-align: center; color: #0f766e; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #0f766e; color: white; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+            .footer { text-align: center; margin-top: 20px; color: #666; }
+          </style>
+        </head>
+        <body>
+          <h1>Laporan Perkembangan Hafalan Al-Qur'an</h1>
+          <p style="text-align: center;">Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Nama Santri</th>
+                <th>Pertemuan</th>
+                <th>Juz</th>
+                <th>Surah</th>
+                <th>Ayat</th>
+                <th>Halaman</th>
+                <th>Target</th>
+                <th>Keterangan</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredData.map(item => `
+                <tr>
+                  <td>${formatDate(item.tanggal)}</td>
+                  <td>${item.nama_santri || '-'}</td>
+                  <td>${item.pertemuan || '-'}</td>
+                  <td>${item.juz || '-'}</td>
+                  <td>${item.surah || '-'}</td>
+                  <td>${item.ayat || '-'}</td>
+                  <td>${item.jumlah_halaman || '-'}</td>
+                  <td>${item.target || '-'}</td>
+                  <td>${item.keterangan || '-'}</td>
+                  <td>${item.catatan || '-'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <p class="footer">Aplikasi Pencatatan Hafalan Al-Qur'an - Karya Jefri Basajara</p>
+        </body>
+        </html>
+      `;
+      
+      printWindow.document.write(tableHTML);
+      printWindow.document.close();
+      printWindow.print();
+      
+      showToast('Menyiapkan file PDF...');
+    }
+    
+    // Page Navigation
+    function showPage(pageId) {
+      document.querySelectorAll('[id^="page-"]').forEach(page => page.classList.add('hidden'));
+      document.getElementById(`page-${pageId}`).classList.remove('hidden');
+      
+      document.querySelectorAll('[data-page]').forEach(btn => {
+        const isActive = btn.dataset.page === pageId;
+        btn.classList.toggle('bg-teal-50', isActive);
+        btn.classList.toggle('text-teal-700', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('hover:bg-slate-50', !isActive);
+      });
+      
+      // Close mobile sidebar
+      closeSidebar();
+    }
+    
+    function openSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    }
+    
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    
+    // Event Listeners
+    document.getElementById('btn-mulai').addEventListener('click', () => {
+      loginModal.classList.remove('hidden');
+    });
+    
+    document.getElementById('btn-close-login').addEventListener('click', () => {
+      loginModal.classList.add('hidden');
+    });
+    
+    document.getElementById('login-overlay').addEventListener('click', () => {
+      loginModal.classList.add('hidden');
+    });
+    
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      // Simple validation
+      if (username && password) {
+        currentUser = username;
+        document.getElementById('user-name').textContent = username;
+        document.getElementById('user-initial').textContent = username.charAt(0).toUpperCase();
+        
+        loginModal.classList.add('hidden');
+        coverPage.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+        
+        // Set today's date as default
+        document.getElementById('input-tanggal').valueAsDate = new Date();
+      } else {
+        const errorEl = document.getElementById('login-error');
+        errorEl.textContent = 'Silakan isi username dan password';
+        errorEl.classList.remove('hidden');
+      }
+    });
+    
+    document.getElementById('btn-hamburger').addEventListener('click', openSidebar);
+    document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    
+    document.querySelectorAll('[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+    
+    // Logout handlers
+    function showLogoutModal() {
+      logoutModal.classList.remove('hidden');
+    }
+    
+    document.getElementById('btn-logout-header').addEventListener('click', showLogoutModal);
+    document.getElementById('btn-logout-sidebar').addEventListener('click', showLogoutModal);
+    
+    document.getElementById('btn-logout-cancel').addEventListener('click', () => {
+      logoutModal.classList.add('hidden');
+    });
+    
+    document.getElementById('btn-logout-confirm').addEventListener('click', () => {
+      logoutModal.classList.add('hidden');
+      dashboard.classList.add('hidden');
+      coverPage.classList.remove('hidden');
+      currentUser = null;
+      
+      // Reset form
+      document.getElementById('login-form').reset();
+      document.getElementById('login-error').classList.add('hidden');
+    });
+    
+    // Delete modal handlers
+    document.getElementById('btn-delete-cancel').addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+      deleteTargetId = null;
+    });
+    
+    document.getElementById('btn-delete-confirm').addEventListener('click', deleteRecord);
+    
+    // Form submission
+    document.getElementById('form-hafalan').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (currentRecordCount >= 999) {
+        showToast('Batas maksimum 999 data tercapai. Hapus beberapa data terlebih dahulu.', 'error');
+        return;
+      }
+      
+      const btnSimpan = document.getElementById('btn-simpan');
+      const btnText = document.getElementById('btn-simpan-text');
+      
+      btnSimpan.disabled = true;
+      btnText.textContent = 'Menyimpan...';
+      
+      const newRecord = {
+        id: generateId(),
+        tanggal: document.getElementById('input-tanggal').value,
+        nama_santri: document.getElementById('input-nama').value,
+        pertemuan: document.getElementById('input-pertemuan').value,
+        juz: document.getElementById('input-juz').value,
+        surah: document.getElementById('input-surah').value,
+        ayat: document.getElementById('input-ayat').value,
+        jumlah_halaman: document.getElementById('input-halaman').value,
+        keterangan: document.getElementById('input-keterangan').value,
+        target: document.getElementById('input-target').value,
+        catatan: document.getElementById('input-catatan').value,
+        created_at: new Date().toISOString()
+      };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(newRecord);
+        
+        if (result.isOk) {
+          showToast('Data hafalan berhasil disimpan');
+          e.target.reset();
+          document.getElementById('input-tanggal').valueAsDate = new Date();
+        } else {
+          showToast('Gagal menyimpan data', 'error');
+        }
+      }
+      
+      btnSimpan.disabled = false;
+      btnText.textContent = 'Simpan Data';
+    });
+    
+    // Filter handlers
+    document.getElementById('btn-filter').addEventListener('click', filterData);
+    document.getElementById('filter-nama').addEventListener('input', filterData);
+    document.getElementById('filter-juz').addEventListener('change', filterData);
+    
+    // Download handlers
+    document.getElementById('btn-csv').addEventListener('click', downloadCSV);
+    document.getElementById('btn-pdf').addEventListener('click', downloadPDF);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bd565e100a13e4a',t:'MTc2ODMxMjU5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
